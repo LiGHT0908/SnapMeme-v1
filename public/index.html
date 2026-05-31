@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Meme Search</title>
+    <style>
+    body {
+        font-family: Arial;
+        padding: 40px;
+        background: #f5f5f5;
+    }
+    .uploaded-image,
+    .meme-image {
+        width: 300px;
+        border-radius: 12px;
+    }
+    .meme-card {
+        background: white;
+        padding: 20px;
+        margin-top: 20px;
+        border-radius: 12px;
+    }
+    .description {
+        max-width: 700px;
+        line-height: 1.6;
+    }
+
+</style>
+</head>
+
+<body>
+    <h1>Upload Meme</h1>
+    <input type="file" id="imageInput" />
+    <button onclick="uploadImage()">
+        Describe
+    </button>
+    <div id="result"></div>
+    <script>
+    async function uploadImage() {
+        const fileInput =
+            document.getElementById("imageInput");
+        const file =
+            fileInput.files[0];
+        const formData =
+            new FormData();
+        formData.append("image", file);
+        const response = await fetch(
+            "http://localhost:3000/search",
+            {
+                method: "POST",
+                body: formData,
+            }
+        );
+        const data = await response.json();
+        console.log(data);
+        renderResults(data, file);
+    }
+
+    function renderResults(data, file) {
+        const resultDiv = document.getElementById("result");
+        const imageUrl = URL.createObjectURL(file);
+        resultDiv.innerHTML = `
+            <div class="uploaded-section">
+                <h2>Uploaded Image</h2>
+                <img
+                    src="${imageUrl}"
+                    class="uploaded-image"
+                />
+                <p class="description">
+                    ${data.description}
+                </p>
+            </div>
+            <div class="memes-section">
+                <h2>Similar Memes</h2>
+                ${renderMemes(data.similarMemes)}
+            </div>
+        `;
+    }
+
+    function renderMemes(memes) {
+        return memes.map(meme => `
+            <div class="meme-card">
+                <img
+                    src="${meme.image_url}"
+                    class="meme-image"
+                />
+                <h3>${meme.title}</h3>
+                <p>${meme.meme_description}</p>
+                <small>
+                    Distance:
+                    ${meme.distance}
+                </small>
+            </div>
+        `).join("");
+    }
+</script>
+</body>
+
+</html>
